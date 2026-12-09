@@ -1,0 +1,19 @@
+# Compiled Java artifacts
+*.class
+build/
+out/
+dist/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# NetBeans private files
+nbproject/private/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Codegraph
+.codegraph/
