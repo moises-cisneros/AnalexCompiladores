@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+set -eu
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$STAGED_FILES" ]; then
+    exit 0
+fi
+
+FORBIDDEN=$(printf '%s\n' "$STAGED_FILES" | grep -E '^(build|out|\.idea)/|\.class$' || true)
+if [ -n "$FORBIDDEN" ]; then
+    echo "Error [pre-commit]: Hay archivos generados o de IDE en stage:" >&2
+    printf '%s\n' "$FORBIDDEN" >&2
+    echo "Quitalos del stage antes de hacer commit (git reset HEAD <archivo>)." >&2
+    exit 1
+fi
+
+JAVA_FILES=$(printf '%s\n' "$STAGED_FILES" | grep -E '\.java$' || true)
+if [ -n "$JAVA_FILES" ]; then
+    if ! command -v javac >/dev/null 2>&1; then
+        echo "Error [pre-commit]: javac no esta disponible en PATH para validar archivos .java." >&2
+        exit 1
+    fi
+    mkdir -p build/classes
+    # shellcheck disable=SC2086
+    if ! javac --release 21 -d build/classes -sourcepath src $JAVA_FILES; then
+        echo "Error [pre-commit]: Fallo la compilacion Java 21 de los archivos en stage." >&2
+        exit 1
+    fi
+fi

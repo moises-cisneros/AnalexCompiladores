@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -eu
+
+MSG_FILE="${1:-}"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+    echo "Error: no se encontro el archivo de mensaje de commit." >&2
+    exit 1
+fi
+
+CLEAN_MSG=$(sed '/^#/d' "$MSG_FILE")
+
+AI_PATTERN='(co-authored-by:.*(claude|anthropic|openai|chatgpt|gpt|gemini|copilot|cursor|windsurf|codeium|antigravity|bot|assistant|llm|\bai\b)|noreply@anthropic\.com|noreply@openai\.com|copilot@github\.com|(generated|written|created|authored|made)[[:space:]]+(by|with)[[:space:]]+(ai|claude|chatgpt|gpt|gemini|copilot|cursor|windsurf|antigravity|llm)|ai-generated|ai-assisted)'
+
+if printf '%s\n' "$CLEAN_MSG" | grep -qiE "$AI_PATTERN"; then
+    echo "Error [commit-msg]: Se detecto atribucion de IA en el mensaje de commit." >&2
+    echo "Regla del proyecto: cero atribucion de IA (elimina Co-Authored-By o menciones a herramientas de IA)." >&2
+    exit 1
+fi
+
+FIRST_LINE=$(printf '%s\n' "$CLEAN_MSG" | grep -m1 '[^[:space:]]' || true)
+CONV_PATTERN='^(Merge |Revert "|(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+)'
+
+if ! printf '%s\n' "$FIRST_LINE" | grep -qE "$CONV_PATTERN"; then
+    echo "Error [commit-msg]: El mensaje no sigue Conventional Commits." >&2
+    echo "Formato esperado: <tipo>: <descripcion> (ej. feat: agregar parser ejercicio 3)" >&2
+    echo "Tipos validos: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert" >&2
+    exit 1
+fi

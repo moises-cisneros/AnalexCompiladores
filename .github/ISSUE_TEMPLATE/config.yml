@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guía de contribución
+    url: https://github.com/moises-cisneros/AnalexCompiladores/blob/main/CONTRIBUTING.md
+    about: Revisa las convenciones de commits, Java 21 y hooks antes de abrir un PR o issue.

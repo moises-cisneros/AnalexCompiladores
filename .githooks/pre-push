@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+set -eu
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+AI_PATTERN='(co-authored-by:.*(claude|anthropic|openai|chatgpt|gpt|gemini|copilot|cursor|windsurf|codeium|antigravity|bot|assistant|llm|\bai\b)|noreply@anthropic\.com|noreply@openai\.com|copilot@github\.com|(generated|written|created|authored|made)[[:space:]]+(by|with)[[:space:]]+(ai|claude|chatgpt|gpt|gemini|copilot|cursor|windsurf|antigravity|llm)|ai-generated|ai-assisted)'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$local_sha" = "$ZERO_SHA" ]; then
+        continue
+    fi
+
+    if [ "$remote_sha" = "$ZERO_SHA" ]; then
+        COMMITS=$(git rev-list "$local_sha" --not --remotes)
+    else
+        COMMITS=$(git rev-list "$remote_sha..$local_sha")
+    fi
+
+    for sha in $COMMITS; do
+        MSG=$(git log -1 --format=%B "$sha")
+        if printf '%s\n' "$MSG" | grep -qiE "$AI_PATTERN"; then
+            echo "Error [pre-push]: El commit $sha contiene atribucion de IA." >&2
+            echo "Reescribe el mensaje (git commit --amend o git rebase -i) antes de hacer push." >&2
+            exit 1
+        fi
+    done
+done

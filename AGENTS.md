@@ -15,6 +15,8 @@ Si eres un agente de IA, utiliza **CodeGraph** para indexar y explorar la estruc
 - **Lenguaje y versión:** Java 21 (`javac.source=21`, `javac.target=21` en `nbproject/project.properties`).
 - **Módulos protegidos:** no modifiques `src/Lexer/` ni `src/UI/` salvo que la tarea requiera explícitamente agregar nuevos tokens o cambiar la interfaz.
 - **Área de trabajo:** los nuevos parsers y pruebas deben ubicarse en `src/Parser/ejercicios/`, preferiblemente extendiendo `Parser.AbstractParser`.
+- **Cero atribución de IA en commits:** queda estrictamente prohibido incluir `Co-Authored-By`, firmas, notas o cualquier mención a herramientas, modelos o asistentes de IA en mensajes de commit, descripciones de PR o comentarios de código. Usa únicamente **Conventional Commits**.
+- **Hooks de Git:** el repositorio incluye hooks en `.githooks/` (`git config core.hooksPath .githooks`) para validar mensajes de commit, compilación y ausencia de atribución de IA antes de hacer commit o push.
 - **Documentación existente:**
   - [README.md](README.md): visión general, estructura y comandos rápidos.
   - [doc/PARSER.md](doc/PARSER.md): guía técnica para traducir gramáticas BNF/LL(1) a parsers en Java.
